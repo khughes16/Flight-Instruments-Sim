@@ -1,0 +1,1461 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cessna 172 Six-Pack Flight Trainer</title>
+<style>
+:root{
+  --bg:#0b1016; --panel:#141c25; --panel2:#1b2530; --line:#2a3745;
+  --txt:#e6edf3; --dim:#93a4b5; --accent:#3fb9f5; --good:#3ddc84; --warn:#ffc857; --bad:#ff6b6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:13px}
+.wrap{max-width:1400px;margin:0 auto;padding:10px 12px 28px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,#17222e,#111820);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:radial-gradient(circle at 30% 30%,#4fc3ff,#1b6fa8);
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:#04121c}
+h1{font-size:17px;margin:0;letter-spacing:.3px}
+.sub{font-size:11px;color:var(--dim)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:var(--panel2);border:1px solid var(--line);color:var(--dim);padding:7px 13px;border-radius:8px;cursor:pointer}
+.tab:hover{color:var(--txt)}
+.tab.active{background:#1d3a4d;border-color:#2f6f92;color:#bfe6ff}
+main{margin-top:12px}
+.hidden{display:none !important}
+.grid{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1.05fr);gap:12px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin:0 0 10px}
+.sixpack{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gauge{position:relative;background:#0d1319;border:1px solid #26323e;border-radius:10px;padding:4px}
+.gauge canvas{width:100%;height:auto;display:block}
+.gauge .lbl{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:9.5px;letter-spacing:1px;color:#7d8fa1}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:10px}
+.ro{background:#0f1620;border:1px solid #24313d;border-radius:8px;padding:6px 8px}
+.ro .k{font-size:9.5px;letter-spacing:.8px;color:var(--dim);text-transform:uppercase}
+.ro .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.ro .u{font-size:10px;color:var(--dim);margin-left:3px;font-weight:400}
+.ctrlrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.ctrlrow label{width:78px;font-size:12px;color:var(--dim)}
+.ctrlrow input[type=range]{flex:1;accent-color:var(--accent)}
+.ctrlrow .val{width:74px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.btn{background:#22303d;border:1px solid #33465a;color:var(--txt);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:#2b3d4e}
+.btn.primary{background:#1c6ea4;border-color:#2b8fd0;color:#eaf6ff}
+.btn.primary:hover{background:#2280bd}
+.btn.good{background:#1c6b45;border-color:#2b9c66}
+.btn.warn{background:#7a5a12;border-color:#b98c1f}
+.btn.small{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.pill{font-size:11px;padding:3px 8px;border-radius:20px;background:#1e2a36;border:1px solid #2f3f4f;color:var(--dim)}
+.pill.on{background:#123a2a;border-color:#2b8f63;color:#8ff0c0}
+.pill.bad{background:#3d1c1c;border-color:#8f3b3b;color:#ffb3b3}
+.obj{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;background:#0f1620;border:1px solid #223040;margin-bottom:5px}
+.obj .dot{width:9px;height:9px;border-radius:50%;margin-top:5px;background:#5a6b7c;flex:none}
+.obj.ok .dot{background:var(--good)} .obj.off .dot{background:var(--warn)}
+.obj .t{flex:1;font-size:12.5px}
+.obj .m{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.bar{height:7px;background:#0f1620;border:1px solid #223040;border-radius:6px;overflow:hidden}
+.bar > i{display:block;height:100%;background:linear-gradient(90deg,#2b8fd0,#3ddc84)}
+.log{max-height:132px;overflow:auto;font-size:12px;line-height:1.5;color:var(--dim)}
+.log b{color:var(--txt);font-weight:600}
+.scenlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.scen{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:7px}
+.scen h3{margin:0;font-size:14px}
+.scen p{margin:0;font-size:12px;color:var(--dim);line-height:1.45;flex:1}
+.tag{font-size:10px;padding:2px 7px;border-radius:12px;background:#16303f;color:#8fd3f5;border:1px solid #235066}
+.tag.t2{background:#2c2438;color:#c9a7f0;border-color:#4a3a63}
+.tag.t3{background:#33291a;color:#f0cd8f;border-color:#5c4a26}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #223040}
+th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+td.num{font-variant-numeric:tabular-nums}
+.grade{font-weight:800;padding:2px 8px;border-radius:6px}
+.gA{background:#123a2a;color:#7ff0b6}.gB{background:#12323a;color:#8fe0f0}
+.gC{background:#3a3412;color:#f0e08f}.gD{background:#3a2412;color:#f0bf8f}.gF{background:#3a1212;color:#f09f9f}
+input[type=text],input[type=number],input[type=password],select,textarea{
+  background:#0f1620;border:1px solid #2a3745;color:var(--txt);border-radius:7px;padding:6px 8px;width:100%}
+textarea{min-height:64px;resize:vertical;line-height:1.45}
+.field{margin-bottom:8px}
+.field span{display:block;font-size:11px;color:var(--dim);margin-bottom:3px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.f4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.modal{position:fixed;inset:0;background:rgba(4,8,12,.82);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;z-index:60;overflow:auto}
+.modal .box{background:var(--panel);border:1px solid #33465a;border-radius:14px;max-width:760px;width:100%;padding:18px}
+.scorebig{font-size:44px;font-weight:800;line-height:1}
+ul.tips{margin:6px 0 0 18px;padding:0;font-size:12.5px;line-height:1.6;color:#cbd7e2}
+.note{font-size:11.5px;color:var(--dim);line-height:1.55}
+.kbd{display:inline-block;background:#0f1620;border:1px solid #2f3f4f;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:11px;margin:1px}
+.hr{height:1px;background:#223040;margin:10px 0}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{background:#0f1620;border:1px solid #223040;border-radius:9px;padding:9px}
+.stat .n{font-size:22px;font-weight:800}
+.stat .l{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:96px;padding-top:6px}
+.chart .b{flex:1;background:linear-gradient(180deg,#3fb9f5,#1c6ea4);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+.chart .b span{position:absolute;top:-15px;left:0;right:0;text-align:center;font-size:10px;color:var(--dim)}
+footer{margin-top:14px;font-size:11px;color:#6d7f90;text-align:center;line-height:1.6}
+.warnbar{background:#3a2a12;border:1px solid #7a5a12;color:#ffd79a;padding:7px 10px;border-radius:8px;font-size:12px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="logo">6P</div>
+    <div>
+      <h1>Cessna 172 &mdash; Six-Pack Flight Trainer</h1>
+      <div class="sub">Attitude &middot; Airspeed &middot; Altimeter &middot; Turn Coordinator &middot; Heading &middot; VSI &nbsp;|&nbsp; US units</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-view="fly">Fly</button>
+    <button class="tab" data-view="scenarios">Challenges</button>
+    <button class="tab" data-view="progress">Progress</button>
+    <button class="tab" data-view="instructor">Instructor</button>
+    <button class="tab" data-view="help">Help</button>
+  </div>
+</header>
+
+<main>
+<!-- ================= FLY ================= -->
+<section id="view-fly">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <div class="row spread" style="margin-bottom:8px">
+          <h2 style="margin:0">Flight Instruments</h2>
+          <div class="row">
+            <span class="pill" id="pillState">FREE FLIGHT</span>
+            <span class="pill" id="pillTime">T+00:00</span>
+          </div>
+        </div>
+        <div class="sixpack">
+          <div class="gauge"><canvas id="gASI"></canvas><div class="lbl">AIRSPEED KNOTS</div></div>
+          <div class="gauge"><canvas id="gAI"></canvas><div class="lbl">ATTITUDE</div></div>
+          <div class="gauge"><canvas id="gALT"></canvas><div class="lbl">ALTIMETER FEET</div></div>
+          <div class="gauge"><canvas id="gTC"></canvas><div class="lbl">TURN COORDINATOR</div></div>
+          <div class="gauge"><canvas id="gHI"></canvas><div class="lbl">HEADING</div></div>
+          <div class="gauge"><canvas id="gVSI"></canvas><div class="lbl">VERT SPEED FT/MIN</div></div>
+        </div>
+        <div class="readouts">
+          <div class="ro"><div class="k">Altitude</div><div class="v"><span id="roAlt">3000</span><span class="u">ft MSL</span></div></div>
+          <div class="ro"><div class="k">Airspeed</div><div class="v"><span id="roIas">95</span><span class="u">KIAS</span></div></div>
+          <div class="ro"><div class="k">Vert Speed</div><div class="v"><span id="roVs">0</span><span class="u">fpm</span></div></div>
+          <div class="ro"><div class="k">Heading</div><div class="v"><span id="roHdg">360</span><span class="u">&deg;M</span></div></div>
+          <div class="ro"><div class="k">Bank</div><div class="v"><span id="roBank">0</span><span class="u">&deg;</span></div></div>
+          <div class="ro"><div class="k">Pitch</div><div class="v"><span id="roPitch">0</span><span class="u">&deg;</span></div></div>
+          <div class="ro"><div class="k">RPM</div><div class="v"><span id="roRpm">2300</span></div></div>
+          <div class="ro"><div class="k">AGL</div><div class="v"><span id="roAgl">3000</span><span class="u">ft</span></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h2>Flight Controls</h2>
+        <div class="ctrlrow"><label>Pitch</label><input type="range" id="sPitch" min="-100" max="100" value="0"><div class="val" id="vPitch">0%</div></div>
+        <div class="ctrlrow"><label>Bank</label><input type="range" id="sBank" min="-100" max="100" value="0"><div class="val" id="vBank">0%</div></div>
+        <div class="ctrlrow"><label>Throttle</label><input type="range" id="sThr" min="0" max="100" value="62"><div class="val" id="vThr">62%</div></div>
+        <div class="row" style="margin-top:4px">
+          <button class="btn small" id="bTrim">Neutral Controls</button>
+          <button class="btn small" id="bWings">Wings Level</button>
+          <button class="btn small" id="bPause">Pause</button>
+          <button class="btn small" id="bReset">Reset Flight</button>
+          <label class="pill" style="cursor:pointer"><input type="checkbox" id="cKeys" checked style="width:auto;margin-right:5px">Keyboard</label>
+          <label class="pill" style="cursor:pointer"><input type="checkbox" id="cWind" checked style="width:auto;margin-right:5px">Light turbulence</label>
+        </div>
+        <div class="note" style="margin-top:8px">
+          <span class="kbd">&uarr;</span><span class="kbd">&darr;</span> pitch &nbsp;
+          <span class="kbd">&larr;</span><span class="kbd">&rarr;</span> bank &nbsp;
+          <span class="kbd">W</span>/<span class="kbd">S</span> throttle &nbsp;
+          <span class="kbd">Space</span> neutral &nbsp; <span class="kbd">P</span> pause
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="row spread">
+          <h2 style="margin:0" id="misTitle">Free Flight</h2>
+          <div class="row">
+            <button class="btn small" id="bStart">Start</button>
+            <button class="btn small warn" id="bEnd">End &amp; Score</button>
+          </div>
+        </div>
+        <p class="note" id="misBrief" style="margin:8px 0 10px">Explore the six pack. Pick a challenge to be scored, or just fly and watch how pitch, bank and power trade altitude for airspeed.</p>
+        <div class="bar" style="margin-bottom:10px"><i id="timeBar" style="width:0%"></i></div>
+        <div id="objList"></div>
+        <div class="hr"></div>
+        <div class="row spread" style="margin-bottom:6px">
+          <strong style="font-size:12px;letter-spacing:.8px;color:var(--dim)">COACHING</strong>
+          <span class="pill" id="liveScore">Score &mdash;</span>
+        </div>
+        <div class="log" id="coachLog"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h2>Quick Start Challenges</h2>
+        <div class="row" id="quickScen"></div>
+        <div class="hr"></div>
+        <h2>Student</h2>
+        <div class="f2">
+          <div class="field"><span>Name / ID (saved on this device)</span><input type="text" id="studentName" placeholder="e.g. J. Rivera"></div>
+          <div class="field"><span>Class period (optional)</span><input type="text" id="studentClass" placeholder="e.g. Period 3"></div>
+        </div>
+        <div class="note">Scores are stored locally in this browser. Use the Progress tab to export a CSV for your gradebook.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCENARIOS ================= -->
+<section id="view-scenarios" class="hidden">
+  <div class="card">
+    <div class="row spread" style="margin-bottom:10px">
+      <h2 style="margin:0">Prebuilt Flight Challenges</h2>
+      <div class="row">
+        <select id="filterDiff" style="width:auto">
+          <option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+        </select>
+      </div>
+    </div>
+    <div class="scenlist" id="scenCards"></div>
+  </div>
+</section>
+
+<!-- ================= PROGRESS ================= -->
+<section id="view-progress" class="hidden">
+  <div class="card">
+    <div class="row spread" style="margin-bottom:10px">
+      <h2 style="margin:0">Student Progress</h2>
+      <div class="row">
+        <button class="btn small" id="bCsv">Export CSV</button>
+        <button class="btn small" id="bClear">Clear Records</button>
+      </div>
+    </div>
+    <div class="statgrid" id="statGrid"></div>
+    <div class="hr"></div>
+    <h2>Recent Scores</h2>
+    <div class="chart" id="scoreChart"></div>
+    <div class="hr"></div>
+    <h2>Best Result per Challenge</h2>
+    <div style="overflow:auto"><table id="bestTable"><thead><tr><th>Challenge</th><th>Attempts</th><th>Best</th><th>Avg</th><th>Last Grade</th></tr></thead><tbody></tbody></table></div>
+    <div class="hr"></div>
+    <h2>Attempt History</h2>
+    <div style="overflow:auto;max-height:340px"><table id="histTable"><thead><tr><th>Date</th><th>Student</th><th>Challenge</th><th>Score</th><th>Grade</th><th>Time</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ================= INSTRUCTOR ================= -->
+<section id="view-instructor" class="hidden">
+  <div class="card" id="lockCard">
+    <h2>Instructor Mode</h2>
+    <p class="note">Build custom challenges, set tolerances and passing scores, review class results, and share scenario packs. Default passcode is <b>1234</b> (changeable below). This is a classroom convenience lock, not security.</p>
+    <div class="f2" style="max-width:420px">
+      <div class="field"><span>Passcode</span><input type="password" id="pinInput" placeholder="****"></div>
+      <div class="field"><span>&nbsp;</span><button class="btn primary" id="bUnlock" style="width:100%">Unlock</button></div>
+    </div>
+    <div id="pinMsg" class="note"></div>
+  </div>
+
+  <div id="instPanel" class="hidden">
+    <div class="card">
+      <div class="row spread">
+        <h2 style="margin:0">Scenario Builder</h2>
+        <div class="row">
+          <button class="btn small" id="bNewScen">New Scenario</button>
+          <button class="btn small" id="bLock">Lock</button>
+        </div>
+      </div>
+      <div class="f2" style="margin-top:10px">
+        <div class="field"><span>Scenario title</span><input type="text" id="eTitle"></div>
+        <div class="field"><span>Difficulty</span><select id="eDiff"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+      </div>
+      <div class="field"><span>Briefing shown to student</span><textarea id="eBrief"></textarea></div>
+      <div class="field"><span>Debrief explanation (shown after the challenge)</span><textarea id="eDebrief"></textarea></div>
+      <div class="hr"></div>
+      <h2>Starting Conditions</h2>
+      <div class="f4">
+        <div class="field"><span>Altitude (ft MSL)</span><input type="number" id="eAlt" step="50"></div>
+        <div class="field"><span>Airspeed (KIAS)</span><input type="number" id="eIas" step="1"></div>
+        <div class="field"><span>Heading (&deg;M)</span><input type="number" id="eHdg" step="5"></div>
+        <div class="field"><span>Vertical speed (fpm)</span><input type="number" id="eVs" step="50"></div>
+      </div>
+      <div class="f4">
+        <div class="field"><span>Pitch (&deg;)</span><input type="number" id="ePitch" step="0.5"></div>
+        <div class="field"><span>Bank (&deg;, + right)</span><input type="number" id="eBank" step="1"></div>
+        <div class="field"><span>Throttle (%)</span><input type="number" id="eThr" step="1"></div>
+        <div class="field"><span>Field elevation (ft)</span><input type="number" id="eGround" step="10"></div>
+      </div>
+      <div class="f4">
+        <div class="field"><span>Time limit (sec)</span><input type="number" id="eLimit" step="10"></div>
+        <div class="field"><span>Passing score (%)</span><input type="number" id="ePass" step="5"></div>
+        <div class="field"><span>Turbulence</span><select id="eTurb"><option value="0">None</option><option value="1">Light</option><option value="2">Moderate</option></select></div>
+        <div class="field"><span>Auto-start on load</span><select id="eAuto"><option value="1">Yes</option><option value="0">No</option></select></div>
+      </div>
+      <div class="hr"></div>
+      <div class="row spread" style="margin-bottom:6px">
+        <h2 style="margin:0">Scored Objectives</h2>
+        <button class="btn small" id="bAddObj">+ Add Objective</button>
+      </div>
+      <div id="objEditor"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="bSaveScen">Save Scenario</button>
+        <button class="btn good" id="bTestScen">Save &amp; Fly It</button>
+        <button class="btn small" id="bCancelScen">Cancel</button>
+        <span class="note" id="saveMsg"></span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>Scenario Library</h2>
+      <div style="overflow:auto"><table id="libTable"><thead><tr><th>Title</th><th>Type</th><th>Level</th><th>Objectives</th><th>Limit</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>Class Results &amp; Sharing</h2>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn small" id="bCsv2">Export Results CSV</button>
+        <button class="btn small" id="bExportPack">Export Scenario Pack (JSON)</button>
+        <button class="btn small" id="bImportPick">Import Scenario Pack</button>
+        <input type="file" id="filePick" accept=".json,application/json" class="hidden">
+        <button class="btn small" id="bCopyLink">Copy Embed Snippet</button>
+      </div>
+      <div class="f2">
+        <div class="field"><span>Change instructor passcode</span><input type="text" id="newPin" placeholder="new passcode"></div>
+        <div class="field"><span>&nbsp;</span><button class="btn small" id="bSetPin">Update Passcode</button></div>
+      </div>
+      <div class="note" id="shareMsg"></div>
+      <div class="hr"></div>
+      <div class="note"><b>Embedding:</b> host this single HTML file (Google Drive/Dropbox public link, GitHub Pages, school web server, or an HTML hosting service), then paste the iframe snippet into Schoology (Add Materials &rarr; Embed / External Tool) or Canva (Apps &rarr; Embed). Everything runs offline inside the file &mdash; no accounts, no network calls.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HELP ================= -->
+<section id="view-help" class="hidden">
+  <div class="card">
+    <h2>How to Fly This Simulator</h2>
+    <p class="note">This is a simplified but physically consistent Cessna 172 model for instrument-scan training. It is a teaching aid, not a certified flight training device.</p>
+    <div class="hr"></div>
+    <h2>The Scan</h2>
+    <ul class="tips">
+      <li><b>Attitude Indicator</b> is your control instrument: pitch and bank set everything else. Miniature airplane relative to the horizon.</li>
+      <li><b>Airspeed</b> shows knots indicated. White arc 40&ndash;85 (flaps), green 44&ndash;129 (normal), yellow 129&ndash;163 (caution), red line 163 (never exceed).</li>
+      <li><b>Altimeter</b>: long thin needle = hundreds of feet, short fat needle = thousands. Watch the trend, not just the number.</li>
+      <li><b>Turn Coordinator</b>: wing tilt shows turn rate; the ball shows coordination. Standard rate = 3&deg;/sec (2 minute turn), marks either side of center.</li>
+      <li><b>Heading Indicator</b>: magnetic heading, drifts slowly &mdash; realign it periodically like the real vacuum DG.</li>
+      <li><b>VSI</b>: feet per minute, with a small lag just like the real instrument. It tells you the <i>trend</i> before the altimeter does.</li>
+    </ul>
+    <div class="hr"></div>
+    <h2>Control Fundamentals</h2>
+    <ul class="tips">
+      <li><b>Pitch + Power = Performance.</b> Pitch controls airspeed in a climb/descent; power controls climb rate. Level cruise ~2300 RPM at 95&ndash;105 KIAS.</li>
+      <li><b>Bank costs lift.</b> At 30&deg; bank you lose vertical lift &mdash; add a little back pressure and a touch of power or you will descend.</li>
+      <li><b>Stall</b> below about 44 KIAS (power off): the nose drops and the sink rate builds. Lower the nose, add full power, minimize altitude loss.</li>
+      <li><b>Standard rate turn</b> at 95 knots is roughly 15&deg; of bank. Rule of thumb: bank &asymp; (KIAS &divide; 10) &times; 1.5.</li>
+      <li><b>500 fpm descent</b>: reduce power ~300&ndash;400 RPM and pitch slightly down, then re-trim. Lead the level-off by about 10% of the vertical speed (50 ft for 500 fpm).</li>
+    </ul>
+    <div class="hr"></div>
+    <h2>Scoring</h2>
+    <p class="note">Each objective is sampled continuously while the challenge clock runs. Your score is the percentage of time you met the tolerance band, weighted by objective importance. Penalties apply for stalls, overspeed, excessive bank, and ground contact. Grades: A 90+, B 80+, C 70+, D 60+, below 60 needs a re-fly. Every attempt ends with a debrief explaining what the instruments were telling you.</p>
+    <div class="hr"></div>
+    <h2>Keyboard</h2>
+    <p class="note"><span class="kbd">&uarr;</span> nose up &nbsp; <span class="kbd">&darr;</span> nose down &nbsp; <span class="kbd">&larr;</span>/<span class="kbd">&rarr;</span> bank &nbsp; <span class="kbd">W</span>/<span class="kbd">S</span> throttle &nbsp; <span class="kbd">Space</span> neutral controls &nbsp; <span class="kbd">P</span> pause &nbsp; <span class="kbd">R</span> reset</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  Cessna 172 six-pack trainer &middot; single-file, offline, no data leaves this device.<br>
+  Simplified aerodynamic model for classroom instrument scan practice &mdash; not for real-world flight planning.
+</footer>
+</div>
+
+<div id="modalHost"></div>
+
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   CONSTANTS / MODEL
+   ============================================================ */
+var G=32.174, KT2FPS=1.68781, RHO0=0.002377, SIGMA_EXP=0.7;
+var S_WING=174, WEIGHT=2300, CL_ALPHA=4.6, CD0=0.032, K_IND=0.055;
+var THRUST_MAX=430; // lbs static
+var STALL_AOA=16*Math.PI/180;
+
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function norm360(h){h=h%360; return h<0?h+360:h;}
+function angDiff(a,b){var d=norm360(a-b); if(d>180)d-=360; return d;}
+function fmt(n,d){return (Math.round(n*Math.pow(10,d||0))/Math.pow(10,d||0)).toFixed(d||0);}
+function pad2(n){return (n<10?"0":"")+n;}
+function mmss(s){s=Math.max(0,Math.floor(s));return pad2(Math.floor(s/60))+":"+pad2(s%60);}
+
+var state={
+  alt:3000, ias:95, vs:0, hdg:360, pitch:2.0, bank:0, thr:0.62,
+  ground:0, tas:95, gs:95, rpm:2300, aoa:0, stalled:false, onGround:false,
+  vsInd:0, hdgInd:360, dgDrift:0, slip:0, t:0, turb:1,
+  windDir:270, windKt:6,
+  paused:false, crashed:false
+};
+var ctl={pitch:0,bank:0,thr:0.62};
+
+function rhoAt(alt){ return RHO0*Math.pow(Math.max(0.2,1-6.875e-6*alt),SIGMA_EXP*1.0+1.0); }
+
+function resetFlight(cfg){
+  cfg=cfg||{};
+  state.alt=cfg.alt!=null?cfg.alt:3000;
+  state.ias=cfg.ias!=null?cfg.ias:95;
+  state.hdg=norm360(cfg.hdg!=null?cfg.hdg:360);
+  state.vs=cfg.vs!=null?cfg.vs:0;
+  state.pitch=cfg.pitch!=null?cfg.pitch:2.0;
+  state.bank=cfg.bank!=null?cfg.bank:0;
+  state.thr=cfg.thr!=null?cfg.thr:0.62;
+  state.ground=cfg.ground!=null?cfg.ground:0;
+  state.turb=cfg.turb!=null?cfg.turb:1;
+  state.t=0; state.crashed=false; state.stalled=false; state.onGround=false;
+  state.vsInd=state.vs; state.hdgInd=state.hdg; state.dgDrift=0; state.slip=0;
+  state.rpm=700+state.thr*1900;
+  ctl.pitch=0;ctl.bank=0;ctl.thr=state.thr;
+  syncSliders();
+}
+
+var noise={p:0,b:0,v:0};
+function stepPhysics(dt){
+  if(state.paused) return;
+  dt=Math.min(dt,0.05);
+  state.t+=dt;
+
+  // turbulence
+  var amp=state.turb*(state.onGround?0.15:1);
+  noise.p += (Math.random()-0.5)*dt*14 - noise.p*dt*1.6;
+  noise.b += (Math.random()-0.5)*dt*26 - noise.b*dt*1.6;
+  noise.v += (Math.random()-0.5)*dt*260 - noise.v*dt*1.2;
+
+  // control -> attitude (rate command with self-centering feel)
+  var pitchTarget = ctl.pitch*14;       // deg
+  var bankTarget  = ctl.bank*55;        // deg
+  var pitchRate = (pitchTarget-state.pitch)*1.1;
+  var bankRate  = (bankTarget-state.bank)*1.6;
+  state.pitch = clamp(state.pitch + pitchRate*dt + noise.p*amp*dt*3, -25, 25);
+  state.bank  = clamp(state.bank  + bankRate*dt  + noise.b*amp*dt*3, -75, 75);
+  state.thr   = clamp(ctl.thr,0,1);
+
+  // engine
+  var rpmTarget=700+state.thr*2000;
+  state.rpm += (rpmTarget-state.rpm)*Math.min(1,dt*1.4);
+
+  var rho=rhoAt(state.alt);
+  var tas=state.ias/Math.sqrt(rho/RHO0);
+  state.tas=tas;
+  var vfps=Math.max(1,tas*KT2FPS);
+  var q=0.5*rho*vfps*vfps;
+
+  var gamma=Math.atan2(state.vs/60, Math.max(20,state.gs*KT2FPS));
+  var aoa=(state.pitch*Math.PI/180)-gamma;
+  state.aoa=aoa;
+
+  var cl=CL_ALPHA*aoa+0.25;
+  var stallFactor=1;
+  var wasStall=state.stalled;
+  state.stalled = ((aoa>STALL_AOA || state.ias<44) && !state.onGround && state.alt>state.ground+2);
+  if(state.stalled){
+    stallFactor=clamp(1-(aoa-STALL_AOA)*7,0.25,1);
+    if(state.ias<40) stallFactor=Math.min(stallFactor,0.55);
+    state.pitch += (-9 - state.pitch*0.4)*dt; // nose drops
+    state.bank  += (Math.random()-0.5)*22*dt;
+    if(!wasStall) coach("STALL — nose down, full power, wings level.","bad");
+  }
+  cl*=stallFactor;
+  var cd=CD0+K_IND*cl*cl+(state.stalled?0.09:0);
+  var lift=q*S_WING*cl, drag=q*S_WING*cd;
+
+  var thrust=THRUST_MAX*state.thr*(rho/RHO0)*(1-clamp(tas/190,0,0.75));
+  var bankRad=state.bank*Math.PI/180;
+  var cosB=Math.max(0.12,Math.cos(bankRad));
+
+  // vertical accel from lift component vs weight
+  var vertAcc = (lift*cosB - WEIGHT)/(WEIGHT/G);
+// vertical speed: pitch+power energy model (ft/min)
+var vsTarget = (state.pitch-2)*120 + (state.thr-0.62)*2600;
+// energy governor: max sustainable VS shrinks as airspeed approaches stall
+vsTarget = clamp(vsTarget, -(state.ias-40)*25, (state.ias-40)*25);
+state.vs += (vsTarget-state.vs)*Math.min(1,dt*0.6);
+state.vs = clamp(state.vs,-3000,2500);
+
+  // airspeed: energy model — power adds, climb costs, dive gains
+var iasTarget = 95 + (0.62-state.thr)*130 + (2-state.pitch)*4;
+if(state.stalled) iasTarget = Math.min(iasTarget, 45);
+state.ias += (iasTarget-state.ias)*Math.min(1,dt*0.5);
+state.ias = clamp(state.ias, 30, 220);
+var newTas = state.ias/Math.sqrt(rho/RHO0);
+state.tas = newTas;
+
+  // turn rate (deg/s) standard coordinated turn
+  var turnRate = (G*Math.tan(bankRad)/Math.max(30,newTas*KT2FPS))*(180/Math.PI);
+  if(state.stalled) turnRate*=0.6;
+  state.hdg=norm360(state.hdg+turnRate*dt);
+  state.slip += ((state.stalled?(Math.random()-0.5)*1.4:0) - state.slip)*dt*2;
+
+  // wind -> ground speed
+  var wd=state.windDir*Math.PI/180, hk=state.hdg*Math.PI/180;
+  var headComp=state.windKt*Math.cos(wd-hk);
+  state.gs=Math.max(20,newTas-headComp);
+
+  // altitude
+  state.alt += (state.vs/60)*dt;
+  if(state.alt<=state.ground){
+    state.alt=state.ground;
+    if(state.vs<-250 && !state.onGround){
+      state.crashed=true;
+      coach("GROUND CONTACT at "+fmt(-state.vs)+" fpm. Flare earlier and reduce sink rate.","bad");
+    }
+    state.onGround=true;
+    state.vs=0;
+    state.bank*= (1-3*dt);
+    state.pitch=clamp(state.pitch,-2,6);
+    state.ias=Math.max(0,state.ias-(state.thr<0.15?12:2)*dt);
+  } else { state.onGround=false; }
+  if(state.alt>18000) state.alt=18000;
+
+  // instrument lag / errors
+  state.vsInd += (state.vs-state.vsInd)*Math.min(1,dt*1.6);
+  state.dgDrift += dt*0.035;
+  state.hdgInd = norm360(state.hdg + state.dgDrift);
+
+  if(state.ias>163 && !overspeedWarned){overspeedWarned=true;coach("Vne exceeded (163 KIAS) — reduce power and raise the nose.","bad");}
+  if(state.ias<150) overspeedWarned=false;
+}
+var overspeedWarned=false;
+
+/* ============================================================
+   INSTRUMENT RENDERING
+   ============================================================ */
+var SIZE=200, DPR=Math.min(2,window.devicePixelRatio||1);
+var gauges={};
+function setupCanvas(id){
+  var c=document.getElementById(id);
+  c.width=SIZE*DPR; c.height=SIZE*DPR;
+  var ctx=c.getContext("2d"); ctx.scale(DPR,DPR);
+  gauges[id]=ctx; return ctx;
+}
+["gASI","gAI","gALT","gTC","gHI","gVSI"].forEach(setupCanvas);
+
+function bezel(ctx){
+  ctx.clearRect(0,0,SIZE,SIZE);
+  var g=ctx.createRadialGradient(100,80,10,100,100,105);
+  g.addColorStop(0,"#20272e"); g.addColorStop(1,"#0a0e12");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(100,100,98,0,7); ctx.fill();
+  ctx.strokeStyle="#39454f"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(100,100,96,0,7); ctx.stroke();
+  ctx.fillStyle="#05080b"; ctx.beginPath(); ctx.arc(100,100,88,0,7); ctx.fill();
+}
+function screws(ctx){
+  ctx.fillStyle="#4a555f";
+  [[26,174],[174,174]].forEach(function(p){
+    ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fill();
+    ctx.strokeStyle="#20272e";ctx.lineWidth=1.4;ctx.beginPath();
+    ctx.moveTo(p[0]-3,p[1]);ctx.lineTo(p[0]+3,p[1]);ctx.stroke();
+  });
+}
+function tick(ctx,ang,r1,r2,w,col){
+  ctx.save();ctx.translate(100,100);ctx.rotate(ang);
+  ctx.strokeStyle=col||"#e8eef4";ctx.lineWidth=w||2;ctx.lineCap="butt";
+  ctx.beginPath();ctx.moveTo(0,-r1);ctx.lineTo(0,-r2);ctx.stroke();ctx.restore();
+}
+function label(ctx,ang,r,txt,size,col){
+  ctx.save();ctx.translate(100,100);ctx.rotate(ang);
+  ctx.translate(0,-r);ctx.rotate(-ang);
+  ctx.fillStyle=col||"#e8eef4";ctx.font="bold "+(size||13)+"px Segoe UI,Arial";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,0,0);ctx.restore();
+}
+function arcBand(ctx,a0,a1,r,w,col){
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+  ctx.arc(100,100,r,a0-Math.PI/2,a1-Math.PI/2);ctx.stroke();
+}
+function needle(ctx,ang,len,width,col,tail){
+  ctx.save();ctx.translate(100,100);ctx.rotate(ang);
+  ctx.fillStyle=col||"#f2f6fa";
+  ctx.beginPath();
+  ctx.moveTo(-width/2, tail||10);
+  ctx.lineTo(-width/2*0.45,-len+8);
+  ctx.lineTo(0,-len);
+  ctx.lineTo(width/2*0.45,-len+8);
+  ctx.lineTo(width/2, tail||10);
+  ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function hub(ctx,r){
+  ctx.fillStyle="#2b333b";ctx.beginPath();ctx.arc(100,100,r||8,0,7);ctx.fill();
+  ctx.strokeStyle="#59646e";ctx.lineWidth=1.5;ctx.stroke();
+}
+function glass(ctx){
+  var g=ctx.createLinearGradient(30,20,150,170);
+  g.addColorStop(0,"rgba(255,255,255,0.07)");g.addColorStop(0.45,"rgba(255,255,255,0.015)");
+  g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(100,100,88,0,7);ctx.fill();
+}
+
+/* ---- Airspeed Indicator ---- */
+function drawASI(){
+  var ctx=gauges.gASI; bezel(ctx);
+  var A=function(v){return (v/200)*330*Math.PI/180 + 15*Math.PI/180;};
+  // arcs
+  arcBand(ctx,A(40),A(85),74,5,"#e9eef3");
+  arcBand(ctx,A(44),A(129),80,7,"#2ecc71");
+  arcBand(ctx,A(129),A(163),80,7,"#f1c40f");
+  ctx.strokeStyle="#e74c3c";ctx.lineWidth=4;
+  ctx.save();ctx.translate(100,100);ctx.rotate(A(163));
+  ctx.beginPath();ctx.moveTo(0,-76);ctx.lineTo(0,-86);ctx.stroke();ctx.restore();
+  for(var v=0;v<=200;v+=5){
+    var major=(v%20===0);
+    tick(ctx,A(v),major?86:84,major?70:77,major?2.4:1.2);
+    if(major&&v>=20) label(ctx,A(v),58,String(v),13);
+  }
+  ctx.fillStyle="#9fb0bf";ctx.font="bold 10px Segoe UI,Arial";ctx.textAlign="center";
+  ctx.fillText("KNOTS",100,132);
+  ctx.fillText("CESSNA",100,64);
+  var spd=clamp(state.ias,0,200);
+  needle(ctx,A(spd),72,7,"#ffffff",14);
+  hub(ctx,7); glass(ctx); screws(ctx);
+}
+
+/* ---- Attitude Indicator ---- */
+function drawAI(){
+  var ctx=gauges.gAI; bezel(ctx);
+  ctx.save();
+  ctx.beginPath();ctx.arc(100,100,86,0,7);ctx.clip();
+  ctx.translate(100,100);
+  ctx.rotate(-state.bank*Math.PI/180);
+  var ppd=3.0; // px per degree
+  var off=state.pitch*ppd;
+  ctx.translate(0,off);
+  var sky=ctx.createLinearGradient(0,-160,0,0);
+  sky.addColorStop(0,"#1f6fb2");sky.addColorStop(1,"#4aa3e0");
+  ctx.fillStyle=sky;ctx.fillRect(-220,-260,440,260);
+  var gnd=ctx.createLinearGradient(0,0,0,180);
+  gnd.addColorStop(0,"#8a5a2b");gnd.addColorStop(1,"#5c3a17");
+  ctx.fillStyle=gnd;ctx.fillRect(-220,0,440,260);
+  ctx.strokeStyle="#ffffff";ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.moveTo(-220,0);ctx.lineTo(220,0);ctx.stroke();
+  ctx.strokeStyle="#f2f6fa";ctx.fillStyle="#f2f6fa";
+  ctx.font="9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+  for(var d=-30;d<=30;d+=5){
+    if(d===0) continue;
+    var y=-d*ppd, big=(d%10===0), w=big?34:18;
+    ctx.lineWidth=big?1.8:1.2;
+    ctx.beginPath();ctx.moveTo(-w/2,y);ctx.lineTo(w/2,y);ctx.stroke();
+    if(big){ctx.fillText(String(Math.abs(d)),-w/2-11,y);ctx.fillText(String(Math.abs(d)),w/2+11,y);}
+  }
+  ctx.restore();
+  // bank scale (fixed)
+  ctx.save();ctx.translate(100,100);
+  ctx.strokeStyle="#e8eef4";
+  [ -60,-45,-30,-20,-10,0,10,20,30,45,60 ].forEach(function(a){
+    var len=(a===0||Math.abs(a)===30||Math.abs(a)===60)?11:7;
+    ctx.save();ctx.rotate(a*Math.PI/180);
+    ctx.lineWidth=(Math.abs(a)===30||a===0)?2.4:1.6;
+    ctx.beginPath();ctx.moveTo(0,-86);ctx.lineTo(0,-86+len);ctx.stroke();ctx.restore();
+  });
+  // bank pointer
+  ctx.save();ctx.rotate(-state.bank*Math.PI/180);
+  ctx.fillStyle="#ffb020";ctx.beginPath();
+  ctx.moveTo(0,-72);ctx.lineTo(-6,-62);ctx.lineTo(6,-62);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.restore();
+  // fixed miniature aircraft
+  ctx.strokeStyle="#ffb020";ctx.lineWidth=3.4;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(58,100);ctx.lineTo(84,100);ctx.lineTo(90,106);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(142,100);ctx.lineTo(116,100);ctx.lineTo(110,106);ctx.stroke();
+  ctx.fillStyle="#ffb020";ctx.beginPath();ctx.arc(100,100,3.4,0,7);ctx.fill();
+  // top index
+  ctx.fillStyle="#e8eef4";ctx.beginPath();ctx.moveTo(100,16);ctx.lineTo(94,27);ctx.lineTo(106,27);ctx.closePath();ctx.fill();
+  if(state.stalled){
+    ctx.fillStyle="rgba(231,76,60,.9)";ctx.font="bold 15px Segoe UI,Arial";ctx.textAlign="center";
+    ctx.fillText("STALL",100,150);
+  }
+  glass(ctx);screws(ctx);
+}
+
+/* ---- Altimeter ---- */
+function drawALT(){
+  var ctx=gauges.gALT; bezel(ctx);
+  for(var i=0;i<50;i++){
+    var a=i/50*Math.PI*2, major=(i%5===0);
+    tick(ctx,a,86,major?70:78,major?2.4:1.1);
+    if(major) label(ctx,a,57,String(i/5),14);
+  }
+  ctx.fillStyle="#9fb0bf";ctx.font="bold 9.5px Segoe UI,Arial";ctx.textAlign="center";
+  ctx.fillText("ALTITUDE",100,62);
+  ctx.fillText("100 FT PER DIV",100,140);
+  // kollsman window
+  ctx.fillStyle="#0b1116";ctx.fillRect(126,92,40,17);
+  ctx.strokeStyle="#4a555f";ctx.lineWidth=1;ctx.strokeRect(126,92,40,17);
+  ctx.fillStyle="#dbe6ef";ctx.font="bold 11px Segoe UI,Arial";ctx.textAlign="center";
+  ctx.fillText("29.92",146,104);
+  var alt=state.alt;
+  var thousands=(alt/1000)%10, hundreds=(alt/100)%10;
+  needle(ctx,thousands/10*Math.PI*2,48,11,"#e8eef4",12);
+  needle(ctx,hundreds/10*Math.PI*2,74,5,"#ffffff",16);
+  hub(ctx,7);glass(ctx);screws(ctx);
+}
+
+/* ---- Turn Coordinator ---- */
+function drawTC(){
+  var ctx=gauges.gTC; bezel(ctx);
+  ctx.fillStyle="#0a0f14";ctx.beginPath();ctx.arc(100,100,86,0,7);ctx.fill();
+  var tas=Math.max(40,state.tas);
+  var turnRate=(G*Math.tan(state.bank*Math.PI/180)/(tas*KT2FPS))*(180/Math.PI);
+  var defl=clamp(turnRate/3,-1.6,1.6);
+  // L/R standard rate marks
+  ctx.strokeStyle="#e8eef4";ctx.lineWidth=2.4;
+  [-1,1].forEach(function(s){
+    ctx.save();ctx.translate(100,100);ctx.rotate(s*22*Math.PI/180);
+    ctx.beginPath();ctx.moveTo(0,-84);ctx.lineTo(0,-70);ctx.stroke();ctx.restore();
+  });
+  ctx.fillStyle="#cfd9e2";ctx.font="bold 11px Segoe UI,Arial";ctx.textAlign="center";
+  ctx.fillText("L",44,124);ctx.fillText("R",156,124);
+  ctx.font="9px Segoe UI,Arial";ctx.fillStyle="#8fa0af";
+  ctx.fillText("2 MIN",100,150);
+  ctx.fillText("TURN COORDINATOR",100,52);
+  // airplane symbol
+  ctx.save();ctx.translate(100,96);ctx.rotate(defl*22*Math.PI/180);
+  ctx.strokeStyle="#f2f6fa";ctx.lineWidth=5;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-52,0);ctx.lineTo(52,0);ctx.stroke();
+  ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(0,-22);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-16,-22);ctx.lineTo(16,-22);ctx.stroke();
+  ctx.fillStyle="#f2f6fa";ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill();
+  ctx.restore();
+  // inclinometer
+  ctx.save();
+  ctx.translate(100,132);
+  ctx.strokeStyle="#c9d4de";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,-42,58,Math.PI*0.36,Math.PI*0.64);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,-42,74,Math.PI*0.40,Math.PI*0.60);ctx.stroke();
+  ctx.strokeStyle="#e8eef4";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-9,26);ctx.lineTo(-9,34);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(9,26);ctx.lineTo(9,34);ctx.stroke();
+  var bx=clamp(state.slip*22,-24,24);
+  var bg=ctx.createRadialGradient(bx-2,28,1,bx,30,8);
+  bg.addColorStop(0,"#5a5a5a");bg.addColorStop(1,"#111");
+  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx,30,7.5,0,7);ctx.fill();
+  ctx.restore();
+  glass(ctx);screws(ctx);
+}
+
+/* ---- Heading Indicator ---- */
+function drawHI(){
+  var ctx=gauges.gHI; bezel(ctx);
+  ctx.save();ctx.translate(100,100);ctx.rotate(-state.hdgInd*Math.PI/180);
+  for(var d=0;d<360;d+=5){
+    var a=d*Math.PI/180, major=(d%30===0), mid=(d%10===0);
+    ctx.save();ctx.rotate(a);
+    ctx.strokeStyle="#e8eef4";ctx.lineWidth=major?2.4:1.1;
+    ctx.beginPath();ctx.moveTo(0,-86);ctx.lineTo(0,major?-70:(mid?-76:-80));ctx.stroke();
+    ctx.restore();
+    if(major){
+      var txt = d===0?"N":(d===90?"E":(d===180?"S":(d===270?"W":String(d/10))));
+      ctx.save();ctx.rotate(a);ctx.translate(0,-57);
+      ctx.fillStyle=(d%90===0)?"#ffd166":"#e8eef4";
+      ctx.font="bold "+((d%90===0)?16:13)+"px Segoe UI,Arial";
+      ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,0,0);ctx.restore();
+    }
+  }
+  ctx.restore();
+  // fixed aircraft
+  ctx.strokeStyle="#ffb020";ctx.lineWidth=3.2;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(100,74);ctx.lineTo(100,124);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(78,102);ctx.lineTo(122,102);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(90,120);ctx.lineTo(110,120);ctx.stroke();
+  ctx.fillStyle="#e8eef4";ctx.beginPath();ctx.moveTo(100,14);ctx.lineTo(94,26);ctx.lineTo(106,26);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#8fa0af";ctx.font="8.5px Segoe UI,Arial";ctx.textAlign="center";
+  ctx.fillText("VACUUM DG",100,160);
+  glass(ctx);screws(ctx);
+}
+
+/* ---- VSI ---- */
+function drawVSI(){
+  var ctx=gauges.gVSI; bezel(ctx);
+  // 0 at 9 o'clock, +/-2000 fpm across 320 deg
+  var A=function(v){ var s=clamp(v,-2000,2000); return (s/2000)*160*Math.PI/180 - Math.PI; };
+  for(var v=-2000;v<=2000;v+=100){
+    var major=(v%500===0);
+    tick(ctx,A(v)+Math.PI/2,86,major?70:78,major?2.4:1.1);
+    if(major) label(ctx,A(v)+Math.PI/2,56,String(Math.abs(v)/100),13);
+  }
+  ctx.fillStyle="#9fb0bf";ctx.font="bold 9.5px Segoe UI,Arial";ctx.textAlign="center";
+  ctx.fillText("VERTICAL SPEED",100,66);
+  ctx.fillText("100 FT PER MIN",100,138);
+  ctx.fillStyle="#cfd9e2";ctx.font="bold 10px Segoe UI,Arial";
+  ctx.fillText("UP",150,58);ctx.fillText("DN",150,146);
+  needle(ctx,A(state.vsInd)+Math.PI/2,76,6,"#ffffff",14);
+  hub(ctx,7);glass(ctx);screws(ctx);
+}
+
+function drawAll(){drawASI();drawAI();drawALT();drawTC();drawHI();drawVSI();}
+
+/* ============================================================
+   SCENARIOS
+   ============================================================ */
+var OBJ_TYPES=[
+  {id:"alt",  label:"Hold altitude",       unit:"ft",   tol:100, fields:["target"], hint:"Keep the altimeter within tolerance."},
+  {id:"ias",  label:"Hold airspeed",       unit:"KIAS", tol:8,   fields:["target"], hint:"Pitch for airspeed, power for altitude."},
+  {id:"hdg",  label:"Hold heading",        unit:"deg",  tol:10,  fields:["target"], hint:"Small bank corrections, wings level early."},
+  {id:"vs",   label:"Hold vertical speed", unit:"fpm",  tol:100, fields:["target"], hint:"Set the VSI, then let the altimeter confirm."},
+  {id:"bank", label:"Hold bank angle",     unit:"deg",  tol:5,   fields:["target"], hint:"Use the attitude indicator bank scale."},
+  {id:"pitch",label:"Hold pitch attitude", unit:"deg",  tol:2,   fields:["target"], hint:"Reference the miniature airplane on the horizon."},
+  {id:"thr",  label:"Hold power setting",  unit:"%",    tol:8,   fields:["target"], hint:"Throttle position as percent."},
+  {id:"altRange",label:"Stay in altitude block",unit:"ft",tol:0, fields:["min","max"],hint:"Do not leave the assigned block."},
+  {id:"iasAbove",label:"Keep airspeed above",unit:"KIAS",tol:0,fields:["min"],hint:"Avoid the stall region."},
+  {id:"iasBelow",label:"Keep airspeed below",unit:"KIAS",tol:0,fields:["max"],hint:"Respect the speed limitation."},
+  {id:"bankBelow",label:"Keep bank below",  unit:"deg",  tol:0,   fields:["max"], hint:"Limit bank angle."},
+  {id:"reachAlt",label:"Reach target altitude",unit:"ft",tol:100,fields:["target"],hint:"Level off within tolerance of the target."},
+  {id:"reachHdg",label:"Roll out on heading",unit:"deg", tol:10,  fields:["target"],hint:"Lead the rollout by about half your bank angle."},
+  {id:"noStall",label:"No stalls",          unit:"",     tol:0,   fields:[],        hint:"Keep the wing flying."},
+  {id:"noGround",label:"No ground contact", unit:"",     tol:0,   fields:[],        hint:"Stay above the surface."}
+];
+function objType(id){for(var i=0;i<OBJ_TYPES.length;i++)if(OBJ_TYPES[i].id===id)return OBJ_TYPES[i];return OBJ_TYPES[0];}
+
+var BUILTIN=[
+{
+ id:"straight-level", title:"Straight &amp; Level Cruise", diff:"Beginner", builtin:true,
+ brief:"You are trimmed at 3,000 ft, 95 KIAS, heading 360. Hold altitude within 100 ft, airspeed within 8 knots and heading within 10 degrees for 60 seconds. Light turbulence will nudge you off — make small corrections.",
+ debrief:"Straight and level is a scan, not a stare. The attitude indicator shows the 2-degree nose-up picture that holds 95 knots; the altimeter and VSI confirm it. When the VSI trends up, a whisper of forward pressure stops it before the altimeter moves 50 ft. Chasing the altimeter alone produces the classic pilot-induced rollercoaster.",
+ start:{alt:3000,ias:95,hdg:360,vs:0,pitch:2,bank:0,thr:0.62,ground:0,turb:1},
+ limit:60, pass:75,
+ objs:[{type:"alt",target:3000,tol:100,weight:3},{type:"ias",target:95,tol:8,weight:2},{type:"hdg",target:360,tol:10,weight:2},{type:"noStall",weight:1}]
+},
+{
+ id:"climb-500", title:"500 FPM Climb to 4,000", diff:"Beginner", builtin:true,
+ brief:"From 3,000 ft at 95 KIAS, establish a 500 fpm climb and level off at 4,000 ft. Hold 75 KIAS climb speed. Lead the level-off by about 50 ft.",
+ debrief:"Pitch + Power = Performance. Full-ish power plus a nose-up attitude gives you 75 knots and roughly 500 fpm. Notice the airspeed took a moment to settle — that lag is why you set attitude first, then verify with the ASI. Leading the level-off by 10% of the vertical speed (50 ft here) prevents the overshoot that costs most students their altitude points.",
+ start:{alt:3000,ias:95,hdg:90,vs:0,pitch:2,bank:0,thr:0.62,ground:0,turb:1},
+ limit:150, pass:70,
+ objs:[{type:"vs",target:500,tol:150,weight:2},{type:"ias",target:75,tol:8,weight:2},{type:"reachAlt",target:4000,tol:100,weight:3},{type:"hdg",target:90,tol:15,weight:1},{type:"noStall",weight:1}]
+},
+{
+ id:"descent-500", title:"500 FPM Descent to 2,000", diff:"Beginner", builtin:true,
+ brief:"Descend from 3,500 ft to 2,000 ft at 500 fpm, holding 90 KIAS and heading 180. Reduce power, set the attitude, and level off cleanly.",
+ debrief:"A stabilized descent is a power reduction first, then a small pitch change to hold airspeed. If you push the nose down without pulling power, airspeed runs into the yellow arc and the descent rate doubles. The VSI lags about a second — trust the attitude picture and let the needle catch up.",
+ start:{alt:3500,ias:95,hdg:180,vs:0,pitch:2,bank:0,thr:0.62,ground:0,turb:1},
+ limit:150, pass:70,
+ objs:[{type:"vs",target:-500,tol:150,weight:2},{type:"ias",target:90,tol:10,weight:2},{type:"reachAlt",target:2000,tol:100,weight:3},{type:"hdg",target:180,tol:15,weight:1}]
+},
+{
+ id:"std-turn", title:"Standard Rate 180&deg; Turn", diff:"Intermediate", builtin:true,
+ brief:"At 3,000 ft and 95 KIAS heading 360, roll into a standard-rate (3&deg;/sec) right turn and roll out on 180. Hold altitude within 100 ft throughout. Standard rate at 95 knots is about 15&deg; of bank.",
+ debrief:"The turn coordinator's wing tip on the index mark = 3 degrees per second = a 2-minute turn. In the turn, the vertical component of lift drops, so you need a touch of back pressure and about 100 extra RPM to hold altitude. Roll out leading the heading by half the bank angle (about 8 degrees here) — students who wait until the HI reads 180 always overshoot.",
+ start:{alt:3000,ias:95,hdg:360,vs:0,pitch:2,bank:0,thr:0.62,ground:0,turb:1},
+ limit:120, pass:70,
+ objs:[{type:"bank",target:15,tol:5,weight:2},{type:"alt",target:3000,tol:100,weight:3},{type:"ias",target:95,tol:10,weight:1},{type:"reachHdg",target:180,tol:10,weight:3},{type:"noStall",weight:1}]
+},
+{
+ id:"slow-flight", title:"Slow Flight at 55 KIAS", diff:"Intermediate", builtin:true,
+ brief:"Slow to 55 KIAS and hold it within 5 knots at 2,500 ft, heading 270, for 45 seconds. Expect a high nose attitude and a mushy feel — this is just above the power-off stall.",
+ debrief:"Slow flight is a high-angle-of-attack regime: the nose sits well above the horizon while the altimeter stays put. Because induced drag is huge at low speed, you need MORE power, not less, to hold altitude. Note the reversed command relationship — behind the power curve, slowing down requires adding power. Keep the ball centered; uncoordinated slow flight is how a stall becomes a spin.",
+ start:{alt:2500,ias:90,hdg:270,vs:0,pitch:3,bank:0,thr:0.6,ground:0,turb:1},
+ limit:75, pass:70,
+ objs:[{type:"ias",target:55,tol:5,weight:3},{type:"alt",target:2500,tol:100,weight:3},{type:"hdg",target:270,tol:12,weight:1},{type:"noStall",weight:2}]
+},
+{
+ id:"stall-recovery", title:"Approach to Stall &amp; Recovery", diff:"Advanced", builtin:true,
+ brief:"You are slowed to 48 KIAS at 3,000 ft with high power-off pitch. Recover: lower the nose, add full power, and return to 3,000 ft at 75 KIAS. Minimize altitude loss — stay above 2,700 ft.",
+ debrief:"Recovery order matters: reduce angle of attack FIRST (relax back pressure / lower the nose), then full power, then level the wings, then climb back. Adding power before breaking the stall just points the nose higher. Altitude loss under 300 ft with prompt action is a good result. The buffet and nose drop you saw are the airplane telling you the wing exceeded its critical AOA — airspeed alone is not the whole story.",
+ start:{alt:3000,ias:48,hdg:360,vs:-200,pitch:11,bank:5,thr:0.15,ground:0,turb:1},
+ limit:90, pass:70,
+ objs:[{type:"altRange",min:2700,max:3300,weight:3},{type:"reachAlt",target:3000,tol:120,weight:2},{type:"ias",target:75,tol:12,weight:2},{type:"bankBelow",max:20,weight:1},{type:"noGround",weight:2}]
+},
+{
+ id:"pattern", title:"Traffic Pattern Legs", diff:"Advanced", builtin:true,
+ brief:"Downwind at 1,000 ft AGL (field elevation 0), 90 KIAS, heading 090. Turn left to base (360), then to final (270), descending to 500 ft on final. Keep bank under 30&deg; and airspeed above 65 KIAS.",
+ debrief:"Pattern work compresses the scan: heading, altitude, airspeed and bank all change together. The 30-degree bank limit exists because load factor and stall speed climb quickly past it — a 60-degree bank raises stall speed about 41%. Descending turns are the highest-risk maneuver in the pattern; keep the nose from dropping and never tighten the turn to fix an overshoot.",
+ start:{alt:1000,ias:90,hdg:90,vs:0,pitch:2,bank:0,thr:0.55,ground:0,turb:1},
+ limit:180, pass:70,
+ objs:[{type:"reachHdg",target:270,tol:12,weight:3},{type:"altRange",min:450,max:1150,weight:2},{type:"bankBelow",max:32,weight:2},{type:"iasAbove",min:65,weight:2},{type:"noStall",weight:1},{type:"noGround",weight:2}]
+},
+{
+ id:"unusual-attitude", title:"Unusual Attitude Recovery", diff:"Advanced", builtin:true,
+ brief:"Nose-low, 25&deg; right bank, airspeed building through 130 KIAS at 2,200 ft. Recover to straight and level at 2,500 ft... you cannot climb that fast — recover to wings level, arrest the descent, and stabilize between 2,000 and 2,600 ft below 120 KIAS.",
+ debrief:"Nose-low recovery: POWER BACK first (airspeed is already high), then LEVEL THE WINGS, then smoothly raise the nose. Pulling first while banked tightens the spiral and spikes the load factor. Nose-high recovery is the opposite: full power, relax back pressure, and let the nose fall through. Use the ASI and altimeter trends to confirm which case you are in — the AI is the primary reference, but the performance instruments tell you the story.",
+ start:{alt:2200,ias:132,hdg:120,vs:-900,pitch:-9,bank:25,thr:0.75,ground:0,turb:1},
+ limit:90, pass:70,
+ objs:[{type:"bankBelow",max:10,weight:2},{type:"iasBelow",max:120,weight:2},{type:"altRange",min:2000,max:2600,weight:3},{type:"vs",target:0,tol:250,weight:2},{type:"noGround",weight:2}]
+}
+];
+
+/* ============================================================
+   STORAGE
+   ============================================================ */
+var LS_SCEN="c172_scenarios_v1", LS_HIST="c172_history_v1", LS_PIN="c172_pin_v1", LS_STU="c172_student_v1";
+function load(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var customScen=load(LS_SCEN,[]);
+var history=load(LS_HIST,[]);
+var pin=load(LS_PIN,"1234");
+var student=load(LS_STU,{name:"",cls:""});
+
+function allScenarios(){return BUILTIN.concat(customScen);}
+function findScen(id){var a=allScenarios();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
+
+/* ============================================================
+   MISSION ENGINE
+   ============================================================ */
+var mission=null;
+function startMission(sc){
+  resetFlight(sc.start);
+  mission={
+    sc:sc, t:0, running:true, finished:false,
+    stats:sc.objs.map(function(){return {ok:0,total:0,everMet:false,best:null};}),
+    penalties:[], stallCount:0, wasStall:false, groundHits:0, wasGround:false,
+    overspeedTime:0, maxBank:0, minAlt:1e9, maxAlt:-1e9, minIas:999, maxIas:0
+  };
+  document.getElementById("misTitle").innerHTML=sc.title;
+  document.getElementById("misBrief").textContent=sc.brief;
+  document.getElementById("pillState").textContent="CHALLENGE RUNNING";
+  document.getElementById("pillState").className="pill on";
+  buildObjectiveRows();
+  clearCoach();
+  coach("Challenge started: "+stripTags(sc.title)+". Time limit "+mmss(sc.limit)+".","info");
+  setView("fly");
+}
+function stripTags(s){var d=document.createElement("div");d.innerHTML=s;return d.textContent||"";}
+
+function evalObj(o){
+  var t=o.type, tol=o.tol||0;
+  switch(t){
+    case "alt": return {met:Math.abs(state.alt-o.target)<=tol, err:Math.abs(state.alt-o.target), val:state.alt};
+    case "ias": return {met:Math.abs(state.ias-o.target)<=tol, err:Math.abs(state.ias-o.target), val:state.ias};
+    case "hdg": return {met:Math.abs(angDiff(state.hdg,o.target))<=tol, err:Math.abs(angDiff(state.hdg,o.target)), val:state.hdg};
+    case "vs": return {met:Math.abs(state.vs-o.target)<=tol, err:Math.abs(state.vs-o.target), val:state.vs};
+    case "bank": return {met:Math.abs(state.bank-o.target)<=tol, err:Math.abs(state.bank-o.target), val:state.bank};
+    case "pitch": return {met:Math.abs(state.pitch-o.target)<=tol, err:Math.abs(state.pitch-o.target), val:state.pitch};
+    case "thr": return {met:Math.abs(state.thr*100-o.target)<=tol, err:Math.abs(state.thr*100-o.target), val:state.thr*100};
+    case "altRange": return {met:state.alt>=o.min&&state.alt<=o.max, err:0, val:state.alt};
+    case "iasAbove": return {met:state.ias>=o.min, err:0, val:state.ias};
+    case "iasBelow": return {met:state.ias<=o.max, err:0, val:state.ias};
+    case "bankBelow": return {met:Math.abs(state.bank)<=o.max, err:0, val:Math.abs(state.bank)};
+    case "reachAlt": return {met:Math.abs(state.alt-o.target)<=tol, err:Math.abs(state.alt-o.target), val:state.alt, latch:true};
+    case "reachHdg": return {met:Math.abs(angDiff(state.hdg,o.target))<=tol, err:Math.abs(angDiff(state.hdg,o.target)), val:state.hdg, latch:true};
+    case "noStall": return {met:!state.stalled, err:0, val:0};
+    case "noGround": return {met:!state.onGround, err:0, val:0};
+  }
+  return {met:true,err:0,val:0};
+}
+function objText(o){
+  var T=objType(o.type);
+  if(T.fields.length===0) return T.label;
+  if(o.type==="altRange") return "Altitude block "+o.min+"–"+o.max+" ft";
+  if(o.type==="iasAbove") return "Airspeed ≥ "+o.min+" KIAS";
+  if(o.type==="iasBelow") return "Airspeed ≤ "+o.max+" KIAS";
+  if(o.type==="bankBelow") return "Bank ≤ "+o.max+"°";
+  if(o.type==="reachAlt") return "Level off at "+o.target+" ft (±"+o.tol+")";
+  if(o.type==="reachHdg") return "Roll out on "+pad3(o.target)+"° (±"+o.tol+")";
+  var unit=T.unit==="deg"?"°":(T.unit==="%"?"%":" "+T.unit);
+  var tv=(o.type==="hdg")?pad3(o.target):o.target;
+  return T.label+" "+tv+unit+" (±"+o.tol+")";
+}
+function pad3(h){h=Math.round(norm360(h));if(h===0)h=360;return ("00"+h).slice(-3);}
+
+function buildObjectiveRows(){
+  var host=document.getElementById("objList"); host.innerHTML="";
+  if(!mission){host.innerHTML='<div class="note">No challenge running. Free flight — instruments are live.</div>';return;}
+  mission.sc.objs.forEach(function(o,i){
+    var d=document.createElement("div"); d.className="obj"; d.id="obj"+i;
+    d.innerHTML='<div class="dot"></div><div class="t">'+objText(o)+'<div class="m" id="objm'+i+'">—</div></div>';
+    host.appendChild(d);
+  });
+}
+function updateMission(dt){
+  if(!mission||!mission.running) return;
+  mission.t+=dt;
+  var sc=mission.sc;
+  mission.minAlt=Math.min(mission.minAlt,state.alt);
+  mission.maxAlt=Math.max(mission.maxAlt,state.alt);
+  mission.minIas=Math.min(mission.minIas,state.ias);
+  mission.maxIas=Math.max(mission.maxIas,state.ias);
+  mission.maxBank=Math.max(mission.maxBank,Math.abs(state.bank));
+  if(state.stalled&&!mission.wasStall){mission.stallCount++;}
+  mission.wasStall=state.stalled;
+  if(state.onGround&&!mission.wasGround){mission.groundHits++;}
+  mission.wasGround=state.onGround;
+  if(state.ias>163) mission.overspeedTime+=dt;
+
+  sc.objs.forEach(function(o,i){
+    var r=evalObj(o), st=mission.stats[i];
+    st.total+=dt;
+    if(r.met){ st.ok+=dt; st.everMet=true; }
+    var row=document.getElementById("obj"+i), m=document.getElementById("objm"+i);
+    if(row){ row.className="obj "+(r.met?"ok":"off"); }
+    if(m){
+      var T=objType(o.type);
+      if(T.fields.length===0) m.textContent=r.met?"OK":"VIOLATION";
+      else if(o.type==="altRange"||o.type==="iasAbove"||o.type==="iasBelow"||o.type==="bankBelow")
+        m.textContent="now "+fmt(r.val,0)+(r.met?" ✓":" ✗");
+      else m.textContent="now "+fmt(r.val,o.type==="pitch"?1:0)+"  |  dev "+fmt(r.err,o.type==="pitch"?1:0)+"  |  "+Math.round(100*st.ok/Math.max(0.1,st.total))+"% in band";
+    }
+  });
+  var pct=Math.min(100,100*mission.t/sc.limit);
+  document.getElementById("timeBar").style.width=pct+"%";
+  document.getElementById("pillTime").textContent="T+"+mmss(mission.t)+" / "+mmss(sc.limit);
+  document.getElementById("liveScore").textContent="Score "+Math.round(computeScore().score)+"%";
+  if(mission.t>=sc.limit) finishMission("time");
+}
+function computeScore(){
+  if(!mission) return {score:0,parts:[],pen:0};
+  var tw=0, acc=0, parts=[];
+  mission.sc.objs.forEach(function(o,i){
+    var st=mission.stats[i], w=o.weight||1;
+    var frac;
+    if(objType(o.type).fields.length===0) frac=st.total>0?st.ok/st.total:1;
+    else if(o.type==="reachAlt"||o.type==="reachHdg"){
+      var r=evalObj(o);
+      frac = st.everMet ? clamp(0.6+0.4*(st.ok/Math.max(1,st.total))*3,0.6,1) : 0;
+      if(r.met) frac=Math.max(frac,0.85);
+    } else frac=st.total>0?st.ok/st.total:0;
+    tw+=w; acc+=w*frac;
+    parts.push({text:objText(o),frac:frac,weight:w});
+  });
+  var base=tw>0?100*acc/tw:0;
+  var pen=0, plist=[];
+  if(mission.stallCount>0 && !mission.sc.objs.some(function(o){return o.type==="noStall";})){pen+=mission.stallCount*4;plist.push(mission.stallCount+" stall(s) −"+(mission.stallCount*4));}
+  if(mission.overspeedTime>1){var p=Math.min(15,mission.overspeedTime*1.5);pen+=p;plist.push("Overspeed "+fmt(mission.overspeedTime,0)+"s −"+fmt(p,0));}
+  if(mission.groundHits>0 && !mission.sc.objs.some(function(o){return o.type==="noGround";})){pen+=15;plist.push("Ground contact −15");}
+  if(mission.maxBank>60){pen+=8;plist.push("Bank over 60° −8");}
+  return {score:clamp(base-pen,0,100),base:base,pen:pen,parts:parts,plist:plist};
+}
+function gradeOf(s){return s>=90?"A":s>=80?"B":s>=70?"C":s>=60?"D":"F";}
+
+function finishMission(reason){
+  if(!mission||mission.finished) return;
+  mission.running=false; mission.finished=true;
+  var res=computeScore(), sc=mission.sc;
+  var g=gradeOf(res.score), passed=res.score>=(sc.pass||70);
+  var rec={ts:Date.now(),student:student.name||"Anonymous",cls:student.cls||"",scenId:sc.id,
+    title:stripTags(sc.title),score:Math.round(res.score),grade:g,time:Math.round(mission.t),
+    passed:passed,reason:reason};
+  history.push(rec); if(history.length>500)history.shift(); save(LS_HIST,history);
+  document.getElementById("pillState").textContent=passed?"PASSED":"NEEDS RE-FLY";
+  document.getElementById("pillState").className="pill "+(passed?"on":"bad");
+  showDebrief(sc,res,g,passed,reason);
+  renderProgress(); renderLibrary();
+}
+
+function showDebrief(sc,res,g,passed,reason){
+  var rows=res.parts.map(function(p){
+    var pc=Math.round(p.frac*100);
+    var col=pc>=85?"var(--good)":pc>=60?"var(--warn)":"var(--bad)";
+    return '<tr><td>'+p.text+'</td><td class="num" style="color:'+col+'">'+pc+'%</td><td class="num">'+p.weight+'</td></tr>';
+  }).join("");
+  var tips=[];
+  res.parts.forEach(function(p){
+    if(p.frac<0.7){
+      var t=p.text.toLowerCase();
+      if(t.indexOf("altitude")>=0||t.indexOf("level off")>=0) tips.push("Altitude drifted: scan the VSI for trend and correct with small pitch changes on the attitude indicator. Lead level-offs by 10% of your vertical speed.");
+      else if(t.indexOf("airspeed")>=0) tips.push("Airspeed wandered: in level flight power sets speed; in a climb or descent pitch sets speed. Change one thing at a time and let it settle.");
+      else if(t.indexOf("heading")>=0||t.indexOf("roll out")>=0) tips.push("Heading control: use bank angles of 10° or less for corrections and lead the rollout by half the bank angle.");
+      else if(t.indexOf("vertical speed")>=0) tips.push("Vertical speed: set the attitude, cross-check the VSI, then adjust power. The VSI lags — do not chase it.");
+      else if(t.indexOf("bank")>=0) tips.push("Bank control: reference the AI bank index marks (10/20/30/45/60) rather than guessing from outside cues.");
+      else if(t.indexOf("stall")>=0) tips.push("Stall avoidance: keep the nose lower and add power before airspeed decays below 50 KIAS.");
+      else if(t.indexOf("ground")>=0) tips.push("Watch AGL — arrest the sink rate early with power and a smooth pitch change.");
+    }
+  });
+  if(!tips.length) tips.push("Excellent scan. Next step: try the same challenge with moderate turbulence, or move to an Advanced scenario.");
+  var uniq=[]; tips.forEach(function(t){if(uniq.indexOf(t)<0)uniq.push(t);});
+  var penHtml=res.plist.length?'<div class="warnbar">Penalties: '+res.plist.join(" · ")+'</div>':"";
+  var statsHtml='<div class="statgrid" style="margin:10px 0">'+
+    stat("Min ALT",fmt(mission.minAlt)+" ft")+stat("Max ALT",fmt(mission.maxAlt)+" ft")+
+    stat("Min IAS",fmt(mission.minIas)+" kt")+stat("Max IAS",fmt(mission.maxIas)+" kt")+
+    stat("Max Bank",fmt(mission.maxBank)+"°")+stat("Stalls",mission.stallCount)+'</div>';
+  var html='<div class="modal"><div class="box">'+
+    '<div class="row spread"><div><div class="sub">CHALLENGE DEBRIEF</div><h2 style="margin:2px 0 0;font-size:18px;color:var(--txt);text-transform:none;letter-spacing:0">'+sc.title+'</h2></div>'+
+    '<div style="text-align:right"><div class="scorebig" style="color:'+(passed?"var(--good)":"var(--warn)")+'">'+Math.round(res.score)+'%</div>'+
+    '<span class="grade g'+g+'">Grade '+g+'</span> <span class="pill '+(passed?"on":"bad")+'">'+(passed?"PASS":"BELOW "+(sc.pass||70)+"%")+'</span></div></div>'+
+    '<div class="note" style="margin-top:6px">'+(reason==="time"?"Time limit reached.":"Ended early by student.")+' Elapsed '+mmss(mission.t)+'.</div>'+
+    statsHtml+penHtml+
+    '<table><thead><tr><th>Objective</th><th>Time in band</th><th>Weight</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="hr"></div><h2 style="margin-bottom:4px">What the instruments were telling you</h2>'+
+    '<p class="note" style="font-size:12.5px;color:#cbd7e2">'+sc.debrief+'</p>'+
+    '<h2 style="margin:10px 0 2px">Coaching points</h2><ul class="tips">'+uniq.map(function(t){return "<li>"+t+"</li>";}).join("")+'</ul>'+
+    '<div class="hr"></div><div class="row spread">'+
+    '<button class="btn" id="dBrowse">Choose Another</button>'+
+    '<div class="row"><button class="btn" id="dClose">Close</button><button class="btn primary" id="dRetry">Re-fly This Challenge</button></div>'+
+    '</div></div></div>';
+  var host=document.getElementById("modalHost"); host.innerHTML=html;
+  document.getElementById("dClose").onclick=function(){host.innerHTML="";};
+  document.getElementById("dRetry").onclick=function(){host.innerHTML="";startMission(sc);};
+  document.getElementById("dBrowse").onclick=function(){host.innerHTML="";setView("scenarios");};
+}
+function stat(l,n){return '<div class="stat"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';}
+
+/* ============================================================
+   COACHING LOG
+   ============================================================ */
+var coachLines=[];
+function coach(msg,kind){
+  coachLines.unshift({t:state.t,msg:msg,kind:kind||"info"});
+  if(coachLines.length>40)coachLines.pop();
+  var el=document.getElementById("coachLog");
+  el.innerHTML=coachLines.map(function(c){
+    var col=c.kind==="bad"?"var(--bad)":c.kind==="good"?"var(--good)":"var(--dim)";
+    return '<div><b style="color:'+col+'">'+mmss(c.t)+'</b> '+c.msg+'</div>';
+  }).join("");
+}
+function clearCoach(){coachLines=[];document.getElementById("coachLog").innerHTML="";}
+
+var lastHint=0;
+function autoCoach(){
+  if(state.t-lastHint<7) return;
+  var msg=null;
+  if(state.ias<50&&!state.stalled) msg="Airspeed "+fmt(state.ias)+" KIAS — approaching the stall. Lower the nose and add power.";
+  else if(state.ias>140) msg="Airspeed in the yellow arc ("+fmt(state.ias)+" KIAS). Reduce power, raise the nose gently.";
+  else if(Math.abs(state.bank)>45) msg="Bank "+fmt(Math.abs(state.bank))+"° — load factor rising steeply. Shallow the turn.";
+  else if(state.vs<-1200) msg="Sink rate "+fmt(-state.vs)+" fpm. Add power and raise the nose.";
+  else if(state.alt-state.ground<400&&!state.onGround) msg="Low AGL: "+fmt(state.alt-state.ground)+" ft. Check your descent.";
+  if(msg){lastHint=state.t;coach(msg,"info");}
+}
+
+/* ============================================================
+   UI WIRING
+   ============================================================ */
+function $(id){return document.getElementById(id);}
+function setView(v){
+  ["fly","scenarios","progress","instructor","help"].forEach(function(x){
+    $("view-"+x).classList.toggle("hidden",x!==v);
+  });
+  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("active",b.dataset.view===v);});
+  if(v==="progress")renderProgress();
+  if(v==="scenarios")renderScenarioCards();
+  if(v==="instructor")renderLibrary();
+}
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){setView(b.dataset.view);};});
+
+function syncSliders(){
+  $("sPitch").value=Math.round(ctl.pitch*100);
+  $("sBank").value=Math.round(ctl.bank*100);
+  $("sThr").value=Math.round(ctl.thr*100);
+  updateCtlLabels();
+}
+function updateCtlLabels(){
+  $("vPitch").textContent=Math.round(ctl.pitch*100)+"%";
+  $("vBank").textContent=Math.round(ctl.bank*100)+"%";
+  $("vThr").textContent=Math.round(ctl.thr*100)+"%";
+}
+$("sPitch").oninput=function(){ctl.pitch=this.value/100;updateCtlLabels();};
+$("sBank").oninput=function(){ctl.bank=this.value/100;updateCtlLabels();};
+$("sThr").oninput=function(){ctl.thr=this.value/100;updateCtlLabels();};
+$("bTrim").onclick=function(){ctl.pitch=0;ctl.bank=0;syncSliders();};
+$("bWings").onclick=function(){ctl.bank=0;syncSliders();};
+$("bPause").onclick=function(){state.paused=!state.paused;this.textContent=state.paused?"Resume":"Pause";
+  $("pillState").textContent=state.paused?"PAUSED":(mission&&mission.running?"CHALLENGE RUNNING":"FREE FLIGHT");};
+$("bReset").onclick=function(){
+  if(mission&&mission.sc){startMission(mission.sc);}else{resetFlight();clearCoach();coach("Flight reset to 3,000 ft, 95 KIAS, heading 360.","info");}
+};
+$("cWind").onchange=function(){state.turb=this.checked?1:0;};
+$("bStart").onclick=function(){
+  if(mission&&mission.sc&&!mission.finished){startMission(mission.sc);}
+  else if(mission&&mission.sc){startMission(mission.sc);}
+  else{startMission(BUILTIN[0]);}
+};
+$("bEnd").onclick=function(){ if(mission&&mission.running)finishMission("manual"); else coach("No challenge running — pick one from the Challenges tab.","info"); };
+
+$("studentName").value=student.name; $("studentClass").value=student.cls;
+$("studentName").oninput=function(){student.name=this.value;save(LS_STU,student);};
+$("studentClass").oninput=function(){student.cls=this.value;save(LS_STU,student);};
+
+document.addEventListener("keydown",function(e){
+  if(!$("cKeys").checked) return;
+  var tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select") return;
+  var k=e.key, used=true;
+  if(k==="ArrowUp") ctl.pitch=clamp(ctl.pitch+0.06,-1,1);
+  else if(k==="ArrowDown") ctl.pitch=clamp(ctl.pitch-0.06,-1,1);
+  else if(k==="ArrowLeft") ctl.bank=clamp(ctl.bank-0.06,-1,1);
+  else if(k==="ArrowRight") ctl.bank=clamp(ctl.bank+0.06,-1,1);
+  else if(k==="w"||k==="W") ctl.thr=clamp(ctl.thr+0.03,0,1);
+  else if(k==="s"||k==="S") ctl.thr=clamp(ctl.thr-0.03,0,1);
+  else if(k===" "){ctl.pitch=0;ctl.bank=0;}
+  else if(k==="p"||k==="P"){$("bPause").click();}
+  else if(k==="r"||k==="R"){$("bReset").click();}
+  else used=false;
+  if(used){e.preventDefault();syncSliders();}
+});
+
+/* ---- scenario cards ---- */
+function renderScenarioCards(){
+  var f=$("filterDiff").value;
+  var host=$("scenCards"); host.innerHTML="";
+  allScenarios().forEach(function(sc){
+    if(f&&sc.diff!==f)return;
+    var best=bestFor(sc.id);
+    var d=document.createElement("div"); d.className="scen";
+    var cls=sc.diff==="Beginner"?"tag":(sc.diff==="Intermediate"?"tag t2":"tag t3");
+    d.innerHTML='<div class="row spread"><span class="'+cls+'">'+sc.diff+'</span>'+
+      (sc.builtin?'<span class="pill">Built-in</span>':'<span class="pill on">Custom</span>')+'</div>'+
+      '<h3>'+sc.title+'</h3><p>'+sc.brief+'</p>'+
+      '<div class="row spread"><span class="note">'+mmss(sc.limit)+' · pass '+(sc.pass||70)+'%'+(best?(' · best '+best+'%'):'')+'</span>'+
+      '<button class="btn small primary">Fly</button></div>';
+    d.querySelector("button").onclick=function(){startMission(sc);};
+    host.appendChild(d);
+  });
+}
+$("filterDiff").onchange=renderScenarioCards;
+function bestFor(id){
+  var b=null;history.forEach(function(h){if(h.scenId===id&&(b===null||h.score>b))b=h.score;});return b;
+}
+function renderQuick(){
+  var host=$("quickScen");host.innerHTML="";
+  BUILTIN.slice(0,5).forEach(function(sc){
+    var b=document.createElement("button");b.className="btn small";b.innerHTML=stripTags(sc.title);
+    b.onclick=function(){startMission(sc);};host.appendChild(b);
+  });
+}
+
+/* ---- progress ---- */
+function renderProgress(){
+  var n=history.length;
+  var avg=n?Math.round(history.reduce(function(a,h){return a+h.score;},0)/n):0;
+  var passes=history.filter(function(h){return h.passed;}).length;
+  var uniq={};history.forEach(function(h){uniq[h.scenId]=1;});
+  var mins=Math.round(history.reduce(function(a,h){return a+h.time;},0)/60);
+  $("statGrid").innerHTML=stat("Attempts",n)+stat("Average",avg+"%")+stat("Passed",passes)+
+    stat("Challenges Flown",Object.keys(uniq).length)+stat("Flight Time",mins+" min")+
+    stat("Pass Rate",(n?Math.round(100*passes/n):0)+"%");
+  var recent=history.slice(-12);
+  $("scoreChart").innerHTML=recent.map(function(h){
+    return '<div class="b" style="height:'+Math.max(3,h.score)+'%"><span>'+h.score+'</span></div>';
+  }).join("")||'<div class="note">No attempts yet.</div>';
+  var by={};
+  history.forEach(function(h){
+    if(!by[h.scenId])by[h.scenId]={title:h.title,n:0,sum:0,best:0,last:null};
+    var o=by[h.scenId];o.n++;o.sum+=h.score;o.best=Math.max(o.best,h.score);o.last=h;
+  });
+  $("bestTable").querySelector("tbody").innerHTML=Object.keys(by).map(function(k){
+    var o=by[k];
+    return '<tr><td>'+o.title+'</td><td class="num">'+o.n+'</td><td class="num">'+o.best+'%</td><td class="num">'+Math.round(o.sum/o.n)+'%</td><td><span class="grade g'+o.last.grade+'">'+o.last.grade+'</span></td></tr>';
+  }).join("")||'<tr><td colspan="5" class="note">No attempts recorded.</td></tr>';
+  $("histTable").querySelector("tbody").innerHTML=history.slice().reverse().map(function(h){
+    var d=new Date(h.ts);
+    return '<tr><td>'+d.toLocaleDateString()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())+'</td><td>'+esc(h.student)+(h.cls?' <span class="note">('+esc(h.cls)+')</span>':'')+
+      '</td><td>'+esc(h.title)+'</td><td class="num">'+h.score+'%</td><td><span class="grade g'+h.grade+'">'+h.grade+'</span></td><td class="num">'+mmss(h.time)+'</td></tr>';
+  }).join("")||'<tr><td colspan="6" class="note">No attempts recorded.</td></tr>';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function exportCSV(){
+  var rows=[["Date","Student","Class","Challenge","Score","Grade","Passed","Seconds"]];
+  history.forEach(function(h){
+    rows.push([new Date(h.ts).toISOString(),h.student,h.cls,h.title,h.score,h.grade,h.passed?"yes":"no",h.time]);
+  });
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+  download("sixpack-results.csv",csv,"text/csv");
+}
+function download(name,content,mime){
+  var blob=new Blob([content],{type:mime||"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+$("bCsv").onclick=exportCSV; $("bCsv2").onclick=exportCSV;
+$("bClear").onclick=function(){
+  if(confirm("Delete all recorded attempts on this device?")){history=[];save(LS_HIST,history);renderProgress();}
+};
+
+/* ---- instructor ---- */
+var unlocked=false, editing=null;
+$("bUnlock").onclick=function(){
+  if($("pinInput").value===String(pin)){
+    unlocked=true;$("lockCard").classList.add("hidden");$("instPanel").classList.remove("hidden");
+    renderLibrary();newScenario();
+  } else {$("pinMsg").innerHTML='<span style="color:var(--bad)">Incorrect passcode.</span>';}
+};
+$("pinInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("bUnlock").click();});
+$("bLock").onclick=function(){unlocked=false;$("instPanel").classList.add("hidden");$("lockCard").classList.remove("hidden");$("pinInput").value="";};
+$("bSetPin").onclick=function(){
+  var v=$("newPin").value.trim();
+  if(v.length<3){$("shareMsg").textContent="Passcode must be at least 3 characters.";return;}
+  pin=v;save(LS_PIN,pin);$("newPin").value="";$("shareMsg").textContent="Passcode updated.";
+};
+
+function newScenario(){
+  editing={id:"custom-"+Date.now(),title:"New Challenge",diff:"Beginner",builtin:false,
+    brief:"Describe the task and the tolerances for the student.",
+    debrief:"Explain the aerodynamics and the instrument scan lessons here.",
+    start:{alt:3000,ias:95,hdg:360,vs:0,pitch:2,bank:0,thr:0.62,ground:0,turb:1},
+    limit:90,pass:70,objs:[{type:"alt",target:3000,tol:100,weight:3},{type:"hdg",target:360,tol:10,weight:2}]};
+  fillEditor();
+}
+function fillEditor(){
+  var s=editing;
+  $("eTitle").value=stripTags(s.title);$("eDiff").value=s.diff;$("eBrief").value=s.brief;$("eDebrief").value=s.debrief;
+  $("eAlt").value=s.start.alt;$("eIas").value=s.start.ias;$("eHdg").value=s.start.hdg;$("eVs").value=s.start.vs;
+  $("ePitch").value=s.start.pitch;$("eBank").value=s.start.bank;$("eThr").value=Math.round(s.start.thr*100);
+  $("eGround").value=s.start.ground;$("eLimit").value=s.limit;$("ePass").value=s.pass;
+  $("eTurb").value=String(s.start.turb==null?1:s.start.turb);$("eAuto").value="1";
+  renderObjEditor();
+}
+function renderObjEditor(){
+  var host=$("objEditor");host.innerHTML="";
+  editing.objs.forEach(function(o,i){
+    var T=objType(o.type);
+    var row=document.createElement("div");
+    row.style.cssText="background:#0f1620;border:1px solid #223040;border-radius:9px;padding:8px;margin-bottom:7px";
+    var opts=OBJ_TYPES.map(function(t){return '<option value="'+t.id+'"'+(t.id===o.type?" selected":"")+'>'+t.label+'</option>';}).join("");
+    var fields="";
+    T.fields.forEach(function(f){
+      fields+='<div class="field"><span>'+f+'</span><input type="number" data-i="'+i+'" data-f="'+f+'" class="ofld" value="'+(o[f]!=null?o[f]:0)+'"></div>';
+    });
+    if(T.tol>0||["alt","ias","hdg","vs","bank","pitch","thr","reachAlt","reachHdg"].indexOf(o.type)>=0){
+      fields+='<div class="field"><span>tolerance ±</span><input type="number" data-i="'+i+'" data-f="tol" class="ofld" value="'+(o.tol!=null?o.tol:T.tol)+'"></div>';
+    }
+    fields+='<div class="field"><span>weight</span><input type="number" data-i="'+i+'" data-f="weight" class="ofld" value="'+(o.weight||1)+'" min="1" max="5"></div>';
+    row.innerHTML='<div class="row" style="align-items:flex-end;gap:8px">'+
+      '<div class="field" style="flex:2;margin:0"><span>objective</span><select class="otype" data-i="'+i+'">'+opts+'</select></div>'+
+      '<div style="flex:4;display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+fields+'</div>'+
+      '<button class="btn small odel" data-i="'+i+'">Remove</button></div>'+
+      '<div class="note" style="margin-top:4px">'+T.hint+'</div>';
+    host.appendChild(row);
+  });
+  host.querySelectorAll(".otype").forEach(function(sel){
+    sel.onchange=function(){
+      var i=+this.dataset.i, T=objType(this.value), o=editing.objs[i];
+      o.type=this.value;
+      if(T.fields.indexOf("target")>=0&&o.target==null)o.target=(this.value==="hdg"?360:this.value==="ias"?95:this.value==="alt"?3000:0);
+      if(T.fields.indexOf("min")>=0&&o.min==null)o.min=this.value==="altRange"?2500:65;
+      if(T.fields.indexOf("max")>=0&&o.max==null)o.max=this.value==="altRange"?3500:(this.value==="bankBelow"?30:120);
+      if(o.tol==null)o.tol=T.tol;
+      renderObjEditor();
+    };
+  });
+  host.querySelectorAll(".ofld").forEach(function(inp){
+    inp.oninput=function(){editing.objs[+this.dataset.i][this.dataset.f]=parseFloat(this.value)||0;};
+  });
+  host.querySelectorAll(".odel").forEach(function(b){
+    b.onclick=function(){editing.objs.splice(+this.dataset.i,1);renderObjEditor();};
+  });
+}
+$("bAddObj").onclick=function(){editing.objs.push({type:"alt",target:3000,tol:100,weight:2});renderObjEditor();};
+$("bNewScen").onclick=newScenario;
+$("bCancelScen").onclick=function(){$("saveMsg").textContent="Edit cancelled.";newScenario();};
+function collectEditor(){
+  var s=editing;
+  s.title=esc($("eTitle").value||"Untitled Challenge");
+  s.diff=$("eDiff").value;s.brief=$("eBrief").value;s.debrief=$("eDebrief").value;
+  s.start={alt:+$("eAlt").value,ias:+$("eIas").value,hdg:norm360(+$("eHdg").value),vs:+$("eVs").value,
+    pitch:+$("ePitch").value,bank:+$("eBank").value,thr:clamp(+$("eThr").value/100,0,1),
+    ground:+$("eGround").value,turb:+$("eTurb").value};
+  s.limit=Math.max(15,+$("eLimit").value||60);s.pass=clamp(+$("ePass").value||70,0,100);
+  if(!s.objs.length)s.objs=[{type:"alt",target:s.start.alt,tol:100,weight:3}];
+  return s;
+}
+function saveEditing(){
+  var s=collectEditor();
+  var idx=-1;customScen.forEach(function(c,i){if(c.id===s.id)idx=i;});
+  if(idx>=0)customScen[idx]=s;else customScen.push(s);
+  save(LS_SCEN,customScen);renderLibrary();renderScenarioCards();renderQuick();
+  $("saveMsg").textContent="Saved “"+stripTags(s.title)+"”.";
+  return s;
+}
+$("bSaveScen").onclick=saveEditing;
+$("bTestScen").onclick=function(){var s=saveEditing();startMission(s);};
+
+function renderLibrary(){
+  var tb=$("libTable").querySelector("tbody");
+  tb.innerHTML=allScenarios().map(function(sc){
+    return '<tr><td>'+sc.title+'</td><td>'+(sc.builtin?"Built-in":"Custom")+'</td><td>'+sc.diff+'</td>'+
+      '<td class="num">'+sc.objs.length+'</td><td class="num">'+mmss(sc.limit)+'</td>'+
+      '<td><button class="btn small" data-fly="'+sc.id+'">Fly</button> '+
+      '<button class="btn small" data-edit="'+sc.id+'">'+(sc.builtin?"Clone & Edit":"Edit")+'</button> '+
+      (sc.builtin?"":'<button class="btn small" data-del="'+sc.id+'">Delete</button>')+'</td></tr>';
+  }).join("");
+  tb.querySelectorAll("[data-fly]").forEach(function(b){b.onclick=function(){startMission(findScen(b.dataset.fly));};});
+  tb.querySelectorAll("[data-edit]").forEach(function(b){b.onclick=function(){
+    var sc=findScen(b.dataset.edit);
+    editing=JSON.parse(JSON.stringify(sc));
+    if(sc.builtin){editing.id="custom-"+Date.now();editing.builtin=false;editing.title=stripTags(sc.title)+" (copy)";}
+    fillEditor();window.scrollTo({top:0,behavior:"smooth"});
+  };});
+  tb.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
+    if(!confirm("Delete this custom scenario?"))return;
+    customScen=customScen.filter(function(c){return c.id!==b.dataset.del;});
+    save(LS_SCEN,customScen);renderLibrary();renderScenarioCards();
+  };});
+}
+$("bExportPack").onclick=function(){
+  download("sixpack-scenario-pack.json",JSON.stringify({format:"c172-sixpack-v1",scenarios:customScen},null,2),"application/json");
+  $("shareMsg").textContent="Scenario pack exported. Share the file with students or another instructor.";
+};
+$("bImportPick").onclick=function(){$("filePick").click();};
+$("filePick").onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data=JSON.parse(r.result);
+      var arr=data.scenarios||data;
+      if(!Array.isArray(arr))throw 0;
+      var added=0;
+      arr.forEach(function(s){
+        if(!s||!s.objs||!s.start)return;
+        s.id="custom-"+Date.now()+"-"+Math.floor(Math.random()*999);s.builtin=false;
+        customScen.push(s);added++;
+      });
+      save(LS_SCEN,customScen);renderLibrary();renderScenarioCards();
+      $("shareMsg").textContent="Imported "+added+" scenario(s).";
+    }catch(err){$("shareMsg").textContent="Could not read that file — expected a scenario pack JSON.";}
+  };
+  r.readAsText(f);e.target.value="";
+};
+$("bCopyLink").onclick=function(){
+  var snippet='<iframe src="YOUR_HOSTED_URL/sixpack.html" width="100%" height="900" style="border:0;border-radius:12px" allowfullscreen title="Cessna 172 Six-Pack Trainer"></iframe>';
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(snippet).then(function(){$("shareMsg").textContent="Embed snippet copied. Replace YOUR_HOSTED_URL with the address where you host this file.";},
+      function(){$("shareMsg").textContent=snippet;});
+  } else {$("shareMsg").textContent=snippet;}
+};
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+var last=performance.now(), acc=0, uiAcc=0;
+function loop(now){
+  var dt=(now-last)/1000; last=now;
+  if(dt>0.25)dt=0.25;
+  acc+=dt;
+  var steps=0;
+  while(acc>=1/60&&steps<8){stepPhysics(1/60);updateMission(1/60);acc-=1/60;steps++;}
+  uiAcc+=dt;
+  if(uiAcc>=1/30){
+    uiAcc=0;drawAll();updateReadouts();autoCoach();
+    if(!mission||!mission.running){
+      $("pillTime").textContent="T+"+mmss(state.t);
+      if(!state.paused)$("pillState").textContent=(mission&&mission.finished)?$("pillState").textContent:"FREE FLIGHT";
+    }
+  }
+  requestAnimationFrame(loop);
+}
+function updateReadouts(){
+  $("roAlt").textContent=fmt(state.alt);
+  $("roIas").textContent=fmt(state.ias);
+  $("roVs").textContent=(state.vs>=0?"+":"")+fmt(state.vs);
+  $("roHdg").textContent=pad3(state.hdg);
+  $("roBank").textContent=(state.bank>0?"R":state.bank<0?"L":"")+fmt(Math.abs(state.bank));
+  $("roPitch").textContent=(state.pitch>=0?"+":"")+fmt(state.pitch,1);
+  $("roRpm").textContent=fmt(state.rpm);
+  $("roAgl").textContent=fmt(Math.max(0,state.alt-state.ground));
+}
+
+/* init */
+resetFlight();
+renderQuick();renderScenarioCards();buildObjectiveRows();renderProgress();
+coach("Welcome. Set pitch, bank and throttle — watch how the six pack responds.","good");
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
